@@ -1,5 +1,6 @@
 package main;
 
+import data.DoctorHashTable;
 import data.PatientHashTable;
 import data.PatientNameBST;
 import java.util.Scanner;
@@ -16,11 +17,15 @@ public class Main {
         PatientNameBST patientNameBST = new PatientNameBST();
         EmergencyRoom emergencyRoom = new EmergencyRoom();
         UndoManager undoManager = new UndoManager();
+        DoctorHashTable doctorTable = new DoctorHashTable();
 
         HospitalDirectory hospital = new HospitalDirectory("City Hospital");
         Department cardio = new Department("Cardiology");
+
         Doctor drAli = new Doctor(101, "Dr. Mehmet", "Cardiology");
-        
+
+        doctorTable.addDoctor(drAli);
+
         cardio.addDoctor(drAli);
         hospital.addDepartment(cardio);
 
@@ -38,14 +43,16 @@ public class Main {
             System.out.println("8. Undo Last Action");
             System.out.println("9. Show Hospital Structure");
             System.out.println("10. Show Patient Medical History");
+            System.out.println("11. Search Doctor");
+            System.out.println("12. List All Doctors");
             System.out.println("0. Exit");
             System.out.print("Choice: ");
 
             if (scanner.hasNextInt()) {
                 choice = scanner.nextInt();
-                scanner.nextLine(); 
+                scanner.nextLine();
             } else {
-                scanner.nextLine(); 
+                scanner.nextLine();
                 choice = -1;
             }
 
@@ -54,12 +61,12 @@ public class Main {
                 case 1 -> {
                     System.out.print("Patient ID: ");
                     int id = scanner.nextInt();
-                    scanner.nextLine(); 
+                    scanner.nextLine();
                     System.out.print("Name: ");
                     String name = scanner.nextLine();
                     System.out.print("Age: ");
                     int age = scanner.nextInt();
-                    scanner.nextLine(); 
+                    scanner.nextLine();
 
                     Patient patient = new Patient(id, name, age);
                     patientTable.addPatient(patient);
@@ -104,8 +111,7 @@ public class Main {
                         VisitRecord record = new VisitRecord(
                                 drAli.getDepartment(),
                                 drAli.getName(),
-                                "Routine Check-up"
-                        );
+                                "Routine Check-up");
                         p.addVisit(record);
                         System.out.println("Examination complete for: " + p.getName());
                     }
@@ -115,13 +121,13 @@ public class Main {
                     System.out.print("Patient ID: ");
                     int id = scanner.nextInt();
                     scanner.nextLine();
-                    
+
                     Patient p = patientTable.getPatientById(id);
                     if (p != null) {
                         System.out.print("Severity (1-10): ");
                         int severity = scanner.nextInt();
                         scanner.nextLine();
-                        
+
                         emergencyRoom.admitPatient(p, severity);
                         undoManager.addAction("ER Admission: " + p.getName());
                     } else {
@@ -130,7 +136,7 @@ public class Main {
                 }
 
                 case 7 -> {
-                    emergencyRoom.treatNextPatient(); 
+                    emergencyRoom.treatNextPatient();
                 }
 
                 case 8 -> {
@@ -139,7 +145,7 @@ public class Main {
                 }
 
                 case 9 -> hospital.printStructure();
-                
+
                 case 10 -> {
                     System.out.print("Patient ID: ");
                     int id = scanner.nextInt();
@@ -151,6 +157,23 @@ public class Main {
                     } else {
                         System.out.println("Patient not found.");
                     }
+                }
+                case 11 -> {
+                    System.out.print("Doctor ID: ");
+                    int id = scanner.nextInt();
+                    scanner.nextLine();
+
+                    Doctor d = doctorTable.getDoctorById(id);
+
+                    if (d != null) {
+                        System.out.println(d);
+                    } else {
+                        System.out.println("Doctor not found.");
+                    }
+                }
+
+                case 12 -> {
+                    doctorTable.printAllDoctors();
                 }
 
                 case 0 -> System.out.println("System shutting down...");
